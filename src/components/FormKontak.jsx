@@ -1,10 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { Button } from "@/components/ui/button"; 
+import { Button } from "@/components/ui/button";
 
 const kelasInput =
-  "mt-1 w-full rounded-lg border border-input bg-card p-2";
+  "mt-1 w-full rounded-lg border border-input bg-card p-2 text-foreground";
 
 const kelasError = "mt-1 text-sm text-aksen";
 
@@ -20,35 +20,44 @@ export default function FormKontak() {
   function kirim(e) {
     e.preventDefault();
     const errorBaru = {};
+    const namaBersih = nama.trim();
+    const emailBersih = email.trim();
+    const hpAngka = hp.replace(/\D/g, "");
+    const pesanBersih = pesan.trim();
 
-    if (nama.trim() === "") {
+    if (!namaBersih) {
       errorBaru.nama = "Nama wajib diisi.";
     }
 
-    if (!email.includes("@")) {
-      errorBaru.email = "Email harus memuat tanda @, contoh nama@gmail.com.";
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailBersih)) {
+      errorBaru.email = "Masukkan alamat email yang valid, contoh nama@gmail.com.";
     }
 
-    if (hp.length < 10) {
-      errorBaru.hp = "Nomor HP minimal 10 angka.";
+    if (hpAngka.length < 10 || hpAngka.length > 15) {
+      errorBaru.hp = "Nomor HP harus terdiri dari 10 sampai 15 angka.";
     }
 
-    if (keperluan === "") {
+    if (!keperluan) {
       errorBaru.keperluan = "Pilih salah satu keperluan.";
     }
 
-    if (pesan.trim().length < 10) {
+    if (pesanBersih.length < 10) {
       errorBaru.pesan = "Pesan minimal 10 karakter.";
     }
 
     setError(errorBaru);
-    setBerhasil(Object.keys(errorBaru).length === 0);
+
+    if (Object.keys(errorBaru).length === 0) {
+      setBerhasil(true);
+    } else {
+      setBerhasil(false);
+    }
   }
 
   return (
     <form onSubmit={kirim} noValidate className="space-y-4">
       <div>
-        <label htmlFor="nama" className="block font-semibold">
+        <label htmlFor="nama" className="block font-semibold text-foreground">
           Nama lengkap
         </label>
         <input
@@ -64,7 +73,7 @@ export default function FormKontak() {
       </div>
 
       <div>
-        <label htmlFor="email" className="block font-semibold">
+        <label htmlFor="email" className="block font-semibold text-foreground">
           Email
         </label>
         <input
@@ -84,7 +93,7 @@ export default function FormKontak() {
           Nomor HP
         </label>
         <input
-          type="text"
+          type="tel"
           id="hp"
           name="hp"
           value={hp}
@@ -126,7 +135,7 @@ export default function FormKontak() {
           onChange={(e) => setPesan(e.target.value)}
           placeholder="Tulis pesanmu di sini"
           className={kelasInput}
-        ></textarea>
+        />
         {error.pesan && <p className={kelasError}>{error.pesan}</p>}
       </div>
 
@@ -136,7 +145,7 @@ export default function FormKontak() {
 
       {berhasil && (
         <p className="rounded-lg bg-green-100 p-3 text-green-800 dark:bg-green-900 dark:text-green-100">
-          Terima kasih, {nama}! Pesanmu sudah lolos pemeriksaan.
+          Terima kasih, {nama.trim()}! Pesanmu sudah lolos pemeriksaan.
         </p>
       )}
     </form>
