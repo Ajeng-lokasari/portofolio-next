@@ -32,7 +32,6 @@ export async function generateMetadata({ params }) {
       siteName: "Portofolio Ajeng Candra Lokasari",
       locale: "id_ID",
       type: "article",
-      images: [item.gambar_url],
     },
   };
 }
